@@ -1,16 +1,12 @@
-FROM nvidia/cuda:12.1.0-devel-ubuntu22.04
+FROM runpod/worker-v1-vllm:stable-cuda12.1.0
 
-ENV DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update && apt-get install -y \
-    python3 python3-pip curl && \
-    rm -rf /var/lib/apt/lists/*
-
-# vLLM + RunPod SDK 설치
-RUN pip3 install vllm runpod --no-cache-dir
-
+# 커스텀 handler만 덮어쓰기
 COPY handler.py /handler.py
 COPY start.sh /start.sh
 RUN chmod +x /start.sh
-
 CMD ["/start.sh"]
+
+MODEL_NAME=openai/gpt-oss-120b
+MAX_NUM_SEQS=4
+ENABLE_AUTO_TOOL_CHOICE=1
+TOOL_CALL_PARSER=openai
